@@ -18,6 +18,10 @@ jobs:
         run: python make_apk.py
       - name: Check game rules and 10,000 puzzles
         run: python test.py
+      - name: Check browser saves and Android puzzle parity
+        run: |
+          node tests/browser-state.mjs
+          node tests/parity.mjs
       - name: Save installable APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

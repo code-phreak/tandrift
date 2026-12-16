@@ -1,5 +1,88 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tandrift</title><style>body{max-width:1024px;background:#101427;color:#fff;font:18px system-ui;text-align:center;margin:auto}a{color:#66e8db}img{max-width:100%}p{padding:0 16px}section img{width:28%;border-radius:15px;margin:1%}</style>
-<img src="feature-1024x500.png" alt="Tandrift"><p>One swipe. Two directions. Can you bring both shapes home?</p>
-<section><img src="01-start.png" alt="The opening puzzle"><img src="02-focus.png" alt="Focus mode"><img src="05-expertHint.png" alt="An Expert hint"></section>
-<p>No permissions needed. No ads. Ever.</p><p><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/code-phreak/tandrift">Source code</a></p></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1d223b">
+  <meta name="description" content="Play Tandrift. One swipe moves two shapes in opposite directions. Find a path to both targets in this quiet, ad-free logic game.">
+  <title>Tandrift · Play</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="play.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="calendar"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10H21M7 2V6M17 2V6M12 13V19M9 16H15"/></g>
+      <g id="sliders"><path d="M3 5H6M10 5H21M3 12H14M18 12H21M3 19H6M10 19H21"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></g>
+      <path id="back" d="M20 12H4L11 5M4 12L11 19"/>
+      <path id="again" d="M6 6A8.5 8.5 0 1 1 4 15M6 1V6H11"/>
+      <path id="rewind" d="M9 3L3 9L9 15M3 9H15A6 6 0 0 1 15 21H9"/>
+      <path id="bulb" d="M8.5 17C8.5 14 5 13 5 9A7 7 0 0 1 19 9C19 13 15.5 14 15.5 17ZM10 21H14"/>
+      <path id="spark" d="M0 -1Q.09 -.1 .87 0Q.09 .1 0 1Q-.09 .1 -.87 0Q-.09 -.1 0 -1"/>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <div class="brand"><img src="mark.svg" alt="">Tandrift</div>
+      <button id="daily"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#calendar"/></svg><span>Daily</span></button>
+      <button id="settings" aria-label="Settings, statistics and history"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#sliders"/></svg></button>
+    </header>
+    <section class="score" aria-label="Puzzle">
+      <div class="identity">
+        <button id="mode" aria-haspopup="dialog"><span>Mode · Journey</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8L10 13L15 8"/></svg></button>
+        <h1>Puzzle 01</h1>
+      </div>
+      <dl><div><dt>Moves</dt><dd id="moves">0</dd></div><div><dt>Optimal</dt><dd id="optimal">2</dd></div></dl>
+    </section>
+    <svg id="board" role="img" aria-label="Puzzle board" viewBox="0 0 420 420">
+      <defs>
+        <pattern id="stripe" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="17" height="17" fill="var(--wall)"/><path d="M0 0V17" stroke="var(--slash)" stroke-width="10"/>
+        </pattern>
+        <linearGradient id="apricot" x1="0" x2=".4" y2="1">
+          <stop stop-color="var(--shine)"/><stop offset="1" stop-color="var(--hot)"/>
+        </linearGradient>
+        <linearGradient id="mint" x1="0" x2=".4" y2="1">
+          <stop stop-color="var(--glint)"/><stop offset="1" stop-color="var(--cool)"/>
+        </linearGradient>
+        <rect id="gem" x="-23.6" y="-23.6" width="47.2" height="47.2" rx="7.5" transform="rotate(45)"/>
+      </defs>
+      <g id="tiles"></g>
+      <g class="piece" id="circle"><g>
+        <circle cy="2" r="28" fill="#d45230"/>
+        <circle r="28" fill="url(#apricot)"/>
+        <path d="M-19 -10 Q-15 -18 -7 -20" fill="none" stroke="#fff6da" opacity=".72" stroke-linecap="round" stroke-width="3"/>
+      </g></g>
+      <g class="piece" id="diamond"><g>
+        <use href="#gem" fill="#168e99" y="2"/>
+        <use href="#gem" fill="url(#mint)"/>
+        <use href="#spark" transform="scale(12)" fill="#fff" opacity=".75"/>
+      </g></g>
+    </svg>
+    <div id="guide" aria-live="polite" aria-atomic="true">
+      <noscript>Turn on JavaScript to play Tandrift.</noscript>
+      <p id="lead"></p><p id="detail"></p>
+    </div>
+    <div id="controls">
+      <section id="actions" aria-label="Controls">
+        <div class="tools">
+          <button id="undo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#rewind"/></svg>Undo</button>
+          <button id="restart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#again"/></svg>Restart</button>
+          <button id="hint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#bulb"/></svg>Hint</button>
+        </div>
+        <div class="arrows"></div>
+      </section>
+      <section id="success" hidden>
+        <button id="retry"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#again"/></svg>Play again</button>
+        <button id="next">Next puzzle</button>
+      </section>
+    </div>
+    <div id="report" class="sr" role="status"></div>
+  </main>
+  <dialog aria-labelledby="heading">
+    <header><h2 id="heading"></h2><button id="close" aria-label="Close" autofocus>×</button></header>
+    <div id="options"></div>
+  </dialog>
+</body>
+</html>

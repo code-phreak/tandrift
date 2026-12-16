@@ -2,7 +2,9 @@
 
 # Tandrift
 
-A native, offline Android puzzle game. Swipe to move the circle. The diamond moves in the opposite direction. Use a wall to hold one shape still while you line up the other.
+**[Play Tandrift in your browser](https://code-phreak.github.io/tandrift/)** · [Build the Android APK](#build-your-own-apk)
+
+Swipe to move the circle. The diamond moves in the opposite direction. Use a wall to hold one shape still while you line up the other.
 
 No permissions needed. No ads. Ever.
 
@@ -13,6 +15,14 @@ No permissions needed. No ads. Ever.
 </p>
 
 Journey levels are deterministic. Open Mode to jump to any number or restart from level 1. Each level remembers unfinished moves. Gentle, Focus, Expert and Daily have separate saves.
+
+## Play on the web
+
+Open [code-phreak.github.io/tandrift](https://code-phreak.github.io/tandrift/) on a phone, tablet or computer. Swipe, drag or tap the arrows. You can also use the arrow keys or WASD, Z for undo, and H for a hint.
+
+The web and native Android versions use identical puzzle seeds, shortest solutions and hint ordering. The daily board follows your local calendar. Each browser or app keeps its own progress. Supported browsers cache the game for offline play after the first visit. Clearing site data removes web saves.
+
+To run locally, use `python -m http.server 8000 --bind 127.0.0.1 --directory docs` from the project root and visit [localhost:8000](http://localhost:8000). The web client uses plain HTML, CSS, SVG, JavaScript modules and Web Audio. It needs no build step or dependency install.
 
 ## Build your own APK
 
