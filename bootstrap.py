@@ -6,9 +6,14 @@ here.mkdir(exist_ok=True)
 google='https://dl.google.com/android/repository/'
 def obtain(name,url,sha,folder=None,rename=None):
     path=here/name
-    if not path.exists():subprocess.run(['curl.exe','--retry','2','-fsSL',url,'-o',str(path)],check=True)
-    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    download=not path.exists()
+    candidate=path.with_suffix('.part') if download else path
+    if download:
+        subprocess.run(['curl.exe','--retry','2','-fsSL',url,'-o',str(candidate)],check=True)
+    with candidate.open('rb') as stream:
+        digest=hashlib.file_digest(stream,'sha256').hexdigest()
     if digest!=sha.lower():raise ValueError('Checksum mismatch for '+name)
+    if download:candidate.replace(path)
     print('Verified',name)
     if folder:
         with zipfile.ZipFile(path) as archive:

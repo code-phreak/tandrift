@@ -187,4 +187,3 @@ final class Sheets {
         row("Choose puzzles",this::modes);
     }
 }
-

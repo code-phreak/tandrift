@@ -27,4 +27,3 @@ tag.display=Default
 '@ | Set-Content "$avd\config.ini" -Encoding ascii
 adb.exe -P 5041 start-server
 Start-Process "$env:ANDROID_HOME\emulator\emulator.exe" -WindowStyle Hidden -ArgumentList '-avd Oreo -port 5584 -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader -no-metrics' -RedirectStandardOutput "$PSScriptRoot\oreo.log" -RedirectStandardError "$PSScriptRoot\oreo-err.log"
-

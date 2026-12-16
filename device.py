@@ -30,4 +30,3 @@ def run(action):
     else:print(sh(action))
 if __name__=='__main__':
     for action in sys.argv[1:]:run(action)
-

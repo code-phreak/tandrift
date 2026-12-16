@@ -14,27 +14,58 @@ No permissions needed. No ads. Ever.
 
 Journey levels are deterministic. Open Mode to jump to any number or restart from level 1. Each level remembers unfinished moves. Gentle, Focus, Expert and Daily have separate saves.
 
+## Build your own APK
+
+**Windows x64** needs Git, Python 3.11 or newer and the built-in curl.exe. Open PowerShell in a folder where you want to keep the project.
+
+```powershell
+git clone https://github.com/code-phreak/tandrift.git
+cd tandrift
+python make_apk.py
+```
+
+Already have the source? Run just the last command in the folder containing this README. If your Python launcher is called `py`, use `py -3 make_apk.py`.
+
+**The file to install is [build/Tandrift-local.apk](#install-and-update).** It runs on Android 8.0 or later. The build verifies the APK signature, ZIP alignment and zero requested permissions.
+
+On Windows the first build downloads about 350 MB of SHA-256 checked tools into `.tools/`. Subsequent builds use that cache offline. No global SDK, Android Studio, Gradle, pip packages or developer account required. Review the [Android SDK terms](https://developer.android.com/studio/terms) before downloading the tools.
+
+### Build in GitHub Actions from any operating system
+
+1. Fork this repository. Open **Actions** in your fork and enable workflows if prompted.
+2. Select **Build APK** → **Run workflow** → **Run workflow** on the main branch.
+3. Open the completed run and download **Tandrift-local** from Artifacts. Extract the ZIP and install the APK inside.
+
+The workflow compiles, signs, verifies and tests the game. Each clean runner uses a disposable development key. For updates that preserve a save, use a local build from the same user profile each time.
+
+### Linux, macOS or a preinstalled Android SDK
+
+Use Python 3.11+, JDK 21 and Android SDK command-line tools. Set `JAVA_HOME` to the JDK folder and `ANDROID_HOME` to the SDK folder. With sdkmanager on your PATH, run the following.
+
+```sh
+sdkmanager "platforms;android-36" "build-tools;36.0.0"
+python3 make_apk.py
+python3 test.py
+```
+
+On Windows, set `$env:TANDRIFT_SYSTEM_TOOLS = "1"` to opt into this SDK path. Windows x64 is the tested local build environment.
+
+## Install and update
+
+Copy `build/Tandrift-local.apk` to your Android device and open it from Files. Android may ask you to allow that source to install apps. If you already use ADB with an authorized device, run `adb install -r build/Tandrift-local.apk`.
+
+Personal builds use the application ID `games.tandrift.puzzle`. The first local build creates a development key and password file under `~/.android/tandrift-local/`. Both files are private. Keep them together, outside Git, if you want to install updates signed with the same key.
+
+Android rejects updates signed with a different key. This applies when switching between a personal build, a CI build and the developer-signed APK. Uninstalling deletes local saves. Use a separate device or emulator to try another signature while retaining your current game.
+
+## Tests and development
+
+Run `python test.py` after the first build. The suite covers the movement rules, shortest paths, hints, level selection, restart, saves and 10,000 generated puzzles. Read [AGENTS.md](AGENTS.md) for an agent-ready checklist and [DEVELOPMENT.md](DEVELOPMENT.md) for the solver design and optional emulator tests.
+
+The game uses the Android framework directly. Sources live in `src/`, Android resources in `res/`, and original sounds and the offline privacy policy in `assets/`.
+
+For a separate Windows distribution build, `python bootstrap.py` followed by `.\release.ps1` in PowerShell produces a signed APK and Play bundle in `release/`. This uses a separate key in the current Windows profile, with a DPAPI-protected password. Do not use the disposable Actions key for a public release.
+
 ## License
 
-The source code is available under the [MIT License](LICENSE). The name, logo, artwork, audio and store graphics are excluded from that license. Use a separate application ID, branding, assets and signing key for your own distribution.
-
-## Build on Windows x64
-
-A clean checkout needs Python 3.11+, PowerShell, curl.exe and the Android SDK licenses applicable to your use. Run `python bootstrap.py` once to acquire and hash-check Temurin 21.0.13.1+2, Android platform 36 r2, build tools 36.0.0 and bundletool 1.18.3. No global SDK or Gradle installation is needed.
-
-- `python test.py` runs the pure Java checks and the 10,000-puzzle sweep.
-- `python build.py` compiles an unsigned APK and bundle module under build/. Generated build/ is replaced each time.
-- `./release.ps1` in PowerShell builds and signs both outputs, verifies signatures and alignment, validates the bundle, then checks a locally signed bundle-derived test APK in build/. The initial unsigned intermediate produced by bundletool is intentional. Only the two files in release/ are for distribution.
-- The signing script uses the current Windows user's protected TandriftSigning folder in LocalAppData. A fresh user profile without that directory will create a different key. Keep your key private and back it up for updates. Build timestamps and signatures can differ between rebuilds.
-- WAV files are included. Regenerate with `python tones.py`. Optional store art and screenshot scripts use Pillow 13.0.0, installable with `python -m pip install --target .tools/py Pillow==13.0.0`. Run `python artwork.py` for the icon and feature image.
-
-## Tests and implementation
-
-Board contains precomputed single-piece transitions. Solver builds an exact distance table by reverse breadth-first search. Each legal predecessor is either a neighbor stepping in, or the same cell blocked in the forward direction. The hint follows a decreasing edge. A forward search in Generator evaluates goals using shortest distance, minimum independent stops on shortest paths, direct travel and board geometry. Every accepted goal must remain reachable from all states reachable from the start. Search is bounded to 32 candidate layouts with per-tier validated fallbacks. Sessions cache their board and distance table. Keep seed arithmetic and the versioned generator stable across updates so previous saves continue to replay.
-
-Journal stores the best result by path and puzzle plus in-progress move sequences. Storage serializes checksummed copies with Android AtomicFile, off the UI thread. Playfield and Art draw the board, animations and accessible controls. Main handles lifecycle, audio and input. Sheets supplies secondary UI.
-
-The optional UI test uses a disposable API 36 x86_64 emulator, 1080×1920 at 420 dpi, gesture navigation, English, normal font size, ADB server port 5041, serial emulator-5582. Install the release build first. `python ui_test.py` clears only this emulator's Tandrift data. Platform tools go in .tools/sdk/platform-tools. For local recreation, copy the three scripts in qa/ into .tools/, run `python .tools/fetch.py platform-tools emulator 'system-images;android-36;default;x86_64'` after downloading Google's repository2-3.xml to .tools/repository.xml, then run .tools/start.ps1. For the optional minimum SDK smoke test use the API 26 system image instead and oreo.ps1 with TEST_PORT set to 5584. 
-
-The app ships original artwork, generated sounds and Android platform typography. It embeds no third-party fonts, music, graphics, SDKs or native binaries. No separate third-party runtime notices identified.
-
+[MIT](LICENSE) © 2026 code-phreak. Keep the copyright and license notice with copies or substantial portions of the project.
