@@ -1,6 +1,6 @@
 // Update the cache version when changing the shell. A new worker takes over
 // after existing game tabs close, keeping all modules on the same revision.
-const version = 'tandrift-web-2';
+const version = 'tandrift-web-3';
 const files = ['./','index.html','engine.js','game.js','play.js','style.css','mark.svg','privacy.html'];
 const urls = new Set(files.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil((async()=>{

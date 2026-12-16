@@ -95,6 +95,14 @@ dd{font-weight:550;font-size:1.63rem;font-variant-numeric:tabular-nums}
 .tools button{flex-direction:column;gap:5px;font-size:.84rem;color:var(--muted);width:27%;height:52px}
 .tools svg{color:var(--ink)}
 #hint,#hint svg{color:var(--sun)}
+.tools #random,.tools #random svg{color:var(--sea)}
+.tools button{min-width:0}
+.finish-tools{display:flex}
+.finish-tools button{flex:1}
+@media (max-width:560px) and (orientation:landscape){
+  .tools button,.finish-tools button{font-size:.74rem;gap:3px}
+  .finish-tools svg{width:18px}
+}
 .arrows{gap:8px;justify-content:center}
 .arrows button{background:var(--button);flex:1;min-height:50px}
 .arrows button.active,#next,dialog .primary{background:var(--sea);color:var(--contrast)}

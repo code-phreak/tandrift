@@ -114,6 +114,10 @@ function refresh(old=null,d=-1) {
   $('#undo').disabled=$('#restart').disabled=!game.moves;
   $('#actions').hidden=win;
   $('#success').hidden=!win;
+  const random=$('#random');
+  random.hidden=!game.canShuffle;
+  const tools=$(win?'.finish-tools':'.tools');
+  if (random.parentElement!==tools) tools.insertBefore(random,win?null:$('#hint'));
   arrows.forEach((button,i)=>button.classList.toggle('active',hint===i));
   $('#lead').classList.toggle('stars',win);
   if (win) {
@@ -179,6 +183,13 @@ function undo(restart=false) {
 }
 $('#undo').onclick=()=>undo();
 $('#restart').onclick=()=>undo(true);
+$('#random').onclick=()=>{
+  if (game.won && performance.now()-lastWin<230) return;
+  if (game.shuffle()) {
+    change();
+    $('#report').textContent=modes[game.run.mode]+' puzzle '+game.run.num+'. '+board.getAttribute('aria-label');
+  }
+};
 $('#hint').onclick=()=>{hint=game.hint;refresh(game.state);};
 $('#next').onclick=()=>{if (performance.now()-lastWin>230) { game.next();change(); }};
 $('#retry').onclick=()=>{if (performance.now()-lastWin>230) undo(true);};
@@ -317,7 +328,7 @@ function help() {
   para('Swipe the board or use the arrows. The circle moves one tile in that direction. The diamond moves the opposite way.');
   para('Edges and striped tiles stop each shape separately. The shapes can pass through each other. Bring both to their matching outlines at the same time.');
   para('Match the optimal move count for three stars. A close finish earns two, and every solution earns at least one. Hint shows the next move from your current position.');
-  para('Use Mode to pick a Journey level or change difficulty. Daily opens today’s puzzle. Tap Back to return.');
+  para('Use Mode to pick a Journey level or change difficulty. In Gentle, Focus and Expert, Random skips to a new puzzle at the same difficulty. Daily opens today’s puzzle. Tap Back to return.');
   para('Keyboard shortcuts · Arrow keys or WASD to move, Z to undo, H for a hint.');
   row('Settings',settings);
 }

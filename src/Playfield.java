@@ -14,7 +14,7 @@ final class Playfield extends ViewGroup {
     final Main host;
     final Art art=new Art();
     final float scale;
-    final Pad[] keys=new Pad[15];
+    final Pad[] keys=new Pad[16];
     final Grid grid;
     float font;
     int hint=-1,from,blocked=-1;
@@ -22,7 +22,8 @@ final class Playfield extends ViewGroup {
     boolean animate;
     int safeLeft,safeTop,safeRight,safeBottom;
     float bx,by,bw,sideX,sideW,bandY,messageY;
-    static final int CAL=0,OPTIONS=1,MODE=2,UNDO=3,RESET=4,HINT=5,ARROW=6,NEXT=10,RETRY=11,STATUS=12,NOTE=13,BRAND=14;
+    static final int CAL=0,OPTIONS=1,MODE=2,UNDO=3,RESET=4,RANDOM=5,HINT=6,ARROW=7,NEXT=11,RETRY=12,STATUS=13,NOTE=14,BRAND=15;
+    static final int[] STANDARD_TOOLS={UNDO,RESET,HINT},DIFFICULTY_TOOLS={UNDO,RESET,RANDOM,HINT};
     Playfield(Main activity){
         super(activity);host=activity;
         scale=getResources().getDisplayMetrics().density;
@@ -57,7 +58,7 @@ final class Playfield extends ViewGroup {
         boolean win=session().won();
         for(Pad k:keys){
             int id=k.key;
-            boolean show=(id<UNDO||id>=STATUS||((id==NEXT||id==RETRY)==win));
+            boolean show=id==RANDOM?host.j.canShuffle():(id<UNDO||id>=STATUS||((id==NEXT||id==RETRY)==win));
             k.setVisibility(show?VISIBLE:GONE);
             k.setEnabled((id!=UNDO&&id!=RESET)||session().moves()>0);
             k.setContentDescription(description(id));k.invalidate();
@@ -112,6 +113,7 @@ final class Playfield extends ViewGroup {
             case MODE:return modeName()+", choose puzzles";
             case UNDO:return "Undo";
             case RESET:return "Restart";
+            case RANDOM:return "Random";
             case HINT:return "Hint";
             case RETRY:return "Play again";
             case NEXT:return nextText();
@@ -129,13 +131,14 @@ final class Playfield extends ViewGroup {
         return out.toString();
     }
     void tap(int k){
-        if((k==NEXT||k==RETRY)&&time()<250)return;
+        if((k==NEXT||k==RETRY||(k==RANDOM&&session().won()))&&time()<250)return;
         switch(k){
             case CAL:host.daily();break;
             case OPTIONS:host.menu();break;
             case MODE:host.modes();break;
             case UNDO:host.revert(false);break;
             case RESET:case RETRY:host.revert(true);break;
+            case RANDOM:host.shuffle();break;
             case HINT:showHint();break;
             case NEXT:host.next();break;
             default:host.move(k-ARROW);
@@ -188,12 +191,21 @@ final class Playfield extends ViewGroup {
         place(keys[MODE],sideX,row+band*.24f-24,sideW*.48f,48);
         place(grid,bx,by,bw,bw);
         place(keys[NOTE],sideX-6,messageY,sideW+12,noteH);
-        float size=Math.min(78,sideW*.255f);
         float mid=sideX+sideW*.5f;
-        for(int i=0;i<3;i++)place(keys[UNDO+i],mid+(i-1)*sideW*.314f-size*.5f,action,size,Math.max(46,Math.min(58,controls-action)));
+        boolean shuffle=host.j.canShuffle();
+        int[] tools=shuffle?DIFFICULTY_TOOLS:STANDARD_TOOLS;
+        float spacing=sideW*(shuffle?.25f:.314f),size=Math.min(78,spacing);
         float line=Math.min(352,sideW),step=line/4;
+        if(!session().won()){
+            for(int i=0;i<tools.length;i++){
+                float center=mid+(i-(tools.length-1)*.5f)*spacing;
+                place(keys[tools[i]],center-size*.5f,action,size,Math.max(46,Math.min(58,controls-action)));
+            }
+        }else if(shuffle){
+            place(keys[RANDOM],mid,action+5,line/2,48);
+        }
         for(int i=0;i<4;i++)place(keys[ARROW+i],mid-line/2+i*step+3,controls,step-6,48);
-        place(keys[RETRY],mid-line/2,action+5,line,48);
+        place(keys[RETRY],mid-line/2,action+5,shuffle?line/2:line,48);
         place(keys[NEXT],mid-line/2,controls,line,48);
     }
     protected void onDraw(Canvas c){
@@ -247,6 +259,15 @@ final class Playfield extends ViewGroup {
                     art.box(c,0,y-chip/2,width,chip,chip/2,Art.alpha(art.sea,34));
                     art.center(c,"Mode · "+modeName(),(width-15)/2,y,14*font,art.sea,true,width-34);
                     art.icon(c,"Down",width-15,y,20,art.sea);break;
+                case RANDOM:
+                    if(s.won()){
+                        art.center(c,"Random",x+14,y,16*font,ink,true,w-36);
+                        art.icon(c,"Random",x-6-art.p.measureText("Random")/2,y,21,ink);
+                    }else{
+                        art.icon(c,"Random",x,y-10,23,art.sea);
+                        art.center(c,"Random",x,y+13,13*font,art.sea,true,w-2);
+                    }
+                    break;
                 case UNDO:case RESET:case HINT:
                     art.icon(c,description(key),x,y-10,23,key==HINT?art.sun:ink);
                     art.center(c,description(key),x,y+13,13*font,key==HINT?art.sun:muted,true,w-2);break;

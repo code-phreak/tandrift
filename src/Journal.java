@@ -49,12 +49,35 @@ final class Journal {
         Result old=best.get(s.id());
         if(old==null||s.moves()<old.moves)best.put(s.id(),new Result(s.moves(),s.board().optimal));
     }
+    boolean canShuffle(){return replay==null && mode>=1 && mode<=3;}
+
+    // Jump forward through the existing seeded sequence. Keep the chosen number
+    // so saving, replay and Next puzzle need no separate kind of board.
+    boolean shuffle(int jump){
+        if(!canShuffle() || jump<1 || jump>999)return false;
+        Session current=active();
+        Board old=current.board();
+        int number=(int)(((long)current.number-1+jump)%(Integer.MAX_VALUE-1))+1;
+        for(int i=0;i<best.size()+32;i++){
+            if(number!=current.number && !best.containsKey(Session.id(mode,number))){
+                Session candidate=new Session(mode,number);
+                Board g=candidate.board();
+                if(g.n!=old.n || g.walls!=old.walls || g.start!=old.start || g.goal!=old.goal){
+                    runs[mode]=candidate;
+                    return true;
+                }
+            }
+            number=number>=Integer.MAX_VALUE-1?1:number+1;
+        }
+        return false;
+    }
     void next(){
         if(replay!=null){replay=null;return;}
         if(mode==4){mode=previous;return;}
         if(!active().won())return;
-        if(mode==0)journey(active().number>=Integer.MAX_VALUE-1?1:active().number+1);
-        else runs[mode]=new Session(mode,active().number+1);
+        int number=active().number>=Integer.MAX_VALUE-1?1:active().number+1;
+        if(mode==0)journey(number);
+        else runs[mode]=new Session(mode,number);
     }
     void revisit(long key){if(best.containsKey(key))replay=new Session((int)(key>>>32),(int)key);}
 

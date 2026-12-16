@@ -61,6 +61,12 @@ public final class Main extends Activity {
         sheets.dismiss();storage.save(j);field.update(true);bars();
     }
     void next(){j.next();change();}
+    void shuffle(){
+        if(j.shuffle(java.util.concurrent.ThreadLocalRandom.current().nextInt(1,1000))){
+            change();
+            field.announceForAccessibility(field.modeName()+" "+field.title()+". "+field.positions());
+        }
+    }
     void daily(){
         if(j.mode==4&&j.replay==null&&j.active().number==today())j.select(j.previous,today());
         else j.select(4,today());

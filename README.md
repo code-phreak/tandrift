@@ -16,6 +16,8 @@ No permissions needed. No ads. Ever.
 
 Journey levels are deterministic. Open Mode to jump to any number or restart from level 1. Each level remembers unfinished moves. Gentle, Focus, Expert and Daily have separate saves.
 
+In **Gentle**, **Focus** or **Expert**, tap **Random** to skip to a new puzzle at the same difficulty. It replaces your current attempt and keeps your best scores. **Restart** resets the current board instead.
+
 ## Play on the web
 
 Open [code-phreak.github.io/tandrift](https://code-phreak.github.io/tandrift/) on a phone, tablet or computer. Swipe, drag or tap the arrows. You can also use the arrow keys or WASD, Z for undo, and H for a hint.

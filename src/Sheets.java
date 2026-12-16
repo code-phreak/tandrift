@@ -144,14 +144,14 @@ final class Sheets {
         toggle("Haptics",j.haptics,()->j.haptics=!j.haptics);
         toggle("Reduce motion",j.quiet,()->j.quiet=!j.quiet);
         row("Privacy policy",this::privacy);
-        para("Tandrift   ·   1.0.1");
+        para("Tandrift   ·   1.0.2");
     }
     void help(){
         open("How to play");
         para("Swipe across the board or tap an arrow. The circle moves one tile in that direction. The diamond moves the opposite way.");
         para("Edges and striped tiles stop each shape separately. The shapes can pass through each other. Bring both to their matching outlines at the same time.");
         para("Optimal is the fewest moves from the start. Earn three stars by matching it, two for a close finish and one for any solution. Hints show a shortest route from where you are.");
-        para("Use Mode to switch difficulty, pick a Journey level or restart Journey. Daily opens today’s puzzle. Tap Back to return.");
+        para("Use Mode to switch difficulty, pick a Journey level or restart Journey. In Gentle, Focus and Expert, Random skips to a new puzzle at the same difficulty. Daily opens today’s puzzle. Tap Back to return.");
         row("Settings",this::settings);
     }
     void privacy(){

@@ -38,8 +38,8 @@ def compile_app():
         z.write(out/'dex/classes.dex','dex/classes.dex')
 def package():
     key=os.environ['TANDRIFT_KEY']
-    apk=dest/'Tandrift-1.0.1.apk'
-    aab=dest/'Tandrift-1.0.1.aab'
+    apk=dest/'Tandrift-1.0.2.apk'
+    aab=dest/'Tandrift-1.0.2.aab'
     sign('sign','--ks',key,'--ks-pass','env:TANDRIFT_PASS','--v4-signing-enabled','false','--out',apk,out/'unsigned.apk')
     sign('verify','--verbose','--print-certs',apk)
     run(bt/('zipalign'+exe),'-c','4',apk)

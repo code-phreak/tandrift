@@ -130,6 +130,31 @@ export class Game {
     this.load();
     this.persist();
   }
+  get canShuffle() {
+    return !this.save.replay && this.save.mode>=1 && this.save.mode<=3;
+  }
+  shuffle(jump=1+Math.floor(Math.random()*999)) {
+    if (!this.canShuffle || !Number.isInteger(jump) || jump<1 || jump>999) return false;
+    // Use the same forward jump and collision rules as Journal.shuffle on Android.
+    const {mode,num}=this.run, old=this.board;
+    let number=(num-1+jump)%2147483646+1;
+    const limit=Object.keys(this.save.best).length+32;
+    for (let i=0; i<limit; i++) {
+      const candidate=run(mode,number);
+      if (number!==num && !this.save.best[key(candidate)]) {
+        const g=puzzle(mode,number);
+        if (g.n!==old.n || g.walls!==old.walls || g.start!==old.start || g.goal!==old.goal) {
+          this.save.runs[mode]=candidate;
+          this.board=g;
+          this.states=[g.start];
+          this.persist();
+          return true;
+        }
+      }
+      number=number>=2147483646 ? 1 : number+1;
+    }
+    return false;
+  }
   next() {
     if (!this.won && !this.save.replay) return;
     const s=this.save;

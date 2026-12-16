@@ -139,6 +139,14 @@ final class Art {
                     c.drawLine(-9,i*7,k-2.4f,i*7,p);c.drawLine(k+2.4f,i*7,9,i*7,p);
                     c.drawCircle(k,i*7,2.35f,p);
                 }break;
+            case "Random":
+                path.reset();path.moveTo(-9,6);path.cubicTo(-1,6,0,-6,7,-6);path.lineTo(9,-6);
+                path.moveTo(-9,-6);path.quadTo(-5,-6,-3,-3);
+                path.moveTo(2,3);path.quadTo(4,6,7,6);path.lineTo(9,6);
+                for(int k:new int[]{-6,6}){
+                    path.moveTo(6,k-3);path.lineTo(9,k);path.lineTo(6,k+3);
+                }
+                c.drawPath(path,p);break;
             case "Undo":
                 c.drawLine(-9,-3,-3,-9,p);c.drawLine(-9,-3,-3,3,p);
                 c.drawLine(-9,-3,3,-3,p);c.drawArc(-3,-3,9,9,-90,180,false,p);c.drawLine(3,9,-3,9,p);break;

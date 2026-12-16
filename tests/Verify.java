@@ -34,7 +34,43 @@ public class Verify {
         states+=end;
         check(dist[g.goal]==g.optimal&&g.optimal>0);
     }
+    static void testShuffle()throws Exception{
+        Journal j=new Journal();
+        j.active().move(2);
+        check(!j.canShuffle()&&!j.shuffle(12));
+        j.select(4,20500);
+        j.active().move(j.active().hint());
+        check(!j.canShuffle()&&!j.shuffle(12));
+        for(int mode=1;mode<=3;mode++){
+            j.select(mode,20500);
+            check(j.canShuffle()&&!j.shuffle(0)&&!j.shuffle(1000));
+            Session skipped=j.active();
+            skipped.move(skipped.hint());
+            int bestCount=j.best.size();
+            check(j.shuffle(72));
+            Session next=j.active();
+            check(next.mode==mode&&next.number==73&&next.moves()==0);
+            check(j.best.size()==bestCount&&!j.best.containsKey(skipped.id()));
+            check(next.board().optimal>0&&next.current()==next.board().start);
+            j=Journal.decode(j.encode());
+            check(j.active().id()==next.id()&&j.active().current()==next.current());
+            while(!j.active().won())check(j.active().move(j.active().hint()));
+            j.record();
+            check(j.shuffle(999)&&j.active().number==1072);
+            check(j.best.get(next.id()).stars()==3);
+            j.revisit(next.id());
+            check(!j.canShuffle()&&!j.shuffle(10));
+            j.next();
+            check(j.active().number==1072);
+            j.runs[mode]=new Session(mode,Integer.MAX_VALUE-1);
+            check(j.shuffle(73)&&j.active().number==74);
+        }
+        check(j.runs[0].moves()==1&&j.runs[4].moves()==1);
+        check(j.runs[1].number==74&&j.runs[2].number==74&&j.runs[3].number==74);
+        System.out.println("Random passed for all difficulties, skip, score, wraparound, replay and save isolation");
+    }
     public static void main(String[] args)throws Exception{
+        testShuffle();
         Session s=new Session(0,4);
         check(s.move(2)&&a(s.current())==b(s.current()));
         check(s.move(2)&&a(s.current())>b(s.current()));s.undo();check(s.moves()==1);

@@ -5,7 +5,7 @@ sys.path.insert(0,'.tools/py')
 from PIL import Image
 app="games.tandrift.puzzle"
 serial='emulator-'+os.environ.get('TEST_PORT','5582')
-apk="release/Tandrift-1.0.1.apk"
+apk="release/Tandrift-1.0.2.apk"
 def adb(*args):
     assert serial in ('emulator-5582','emulator-5584')
     return subprocess.check_output(['.tools/sdk/platform-tools/adb.exe','-P','5041','-s',serial,*map(str,args)],timeout=35)
