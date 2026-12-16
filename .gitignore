@@ -1,0 +1,17 @@
+.tools/
+build/
+release/
+*.p12
+*.jks
+*.keystore
+__pycache__/
+
+*.dpapi
+*.pem
+*.apk
+*.aab
+*.apks
+*.zip
+*.log
+local.properties
+.env*
